@@ -5,6 +5,7 @@ import CitiesList from '../../components/cities-list/cities-list.tsx';
 import Map from '../../components/map/map.tsx';
 import OffersList from '../../components/offers-list/offers-list.tsx';
 import SortingOptions from '../../components/sorting-options/sorting-options.tsx';
+import Spinner from '../../components/spinner/spinner.tsx';
 import {AppRoute, SortType} from '../../const';
 import {CITIES} from '../../mocks/cities';
 import {changeActiveOffer, changeCity, changeSort} from '../../store/action';
@@ -14,6 +15,7 @@ function MainPage() {
   const city = useSelector((state: RootState) => state.city);
   const offers = useSelector((state: RootState) => state.offers);
   const sortType = useSelector((state: RootState) => state.sortType);
+  const isOffersLoaded = useSelector((state: RootState) => state.isOffersLoaded);
   const dispatch = useDispatch();
 
   const cityOffers = offers.filter((offer) => offer.city.name === city.name);
@@ -85,32 +87,36 @@ function MainPage() {
             />
           </section>
         </div>
-        <div className="cities">
-          <div className="cities__places-container container">
-            <section className="cities__places places">
-              <h2 className="visually-hidden">Places</h2>
-              <b className="places__found">{cityOffers.length} places to stay in {city.name}</b>
-              <SortingOptions
-                activeSortType={sortType}
-                onSortTypeChange={(selectedSortType) => dispatch(changeSort(selectedSortType))}
-              />
-              <div className="cities__places-list places__list tabs__content">
-                <OffersList
-                  offers={sortedCityOffers}
-                  onMouseEnter={(id) => dispatch(changeActiveOffer(id))}
-                  onMouseLeave={() => dispatch(changeActiveOffer(null))}
-                />
+        {isOffersLoaded
+          ? (
+            <div className="cities">
+              <div className="cities__places-container container">
+                <section className="cities__places places">
+                  <h2 className="visually-hidden">Places</h2>
+                  <b className="places__found">{cityOffers.length} places to stay in {city.name}</b>
+                  <SortingOptions
+                    activeSortType={sortType}
+                    onSortTypeChange={(selectedSortType) => dispatch(changeSort(selectedSortType))}
+                  />
+                  <div className="cities__places-list places__list tabs__content">
+                    <OffersList
+                      offers={sortedCityOffers}
+                      onMouseEnter={(id) => dispatch(changeActiveOffer(id))}
+                      onMouseLeave={() => dispatch(changeActiveOffer(null))}
+                    />
+                  </div>
+                </section>
+                <div className="cities__right-section">
+                  <Map
+                    offers={sortedCityOffers}
+                    city={city}
+                    activeOfferId={activeOfferId}
+                  />
+                </div>
               </div>
-            </section>
-            <div className="cities__right-section">
-              <Map
-                offers={sortedCityOffers}
-                city={city}
-                activeOfferId={activeOfferId}
-              />
             </div>
-          </div>
-        </div>
+          )
+          : <Spinner/>}
       </main>
     </div>
   );
