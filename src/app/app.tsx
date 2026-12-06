@@ -5,7 +5,7 @@ import FavoritesPage from '../pages/favorites-page/favorites-page.tsx';
 import OfferPage from '../pages/offer-page/offer-page.tsx';
 import NotFoundPage from '../pages/not-found-page/not-found-page.tsx';
 import PrivateRoute from '../components/private-route/private-route.tsx';
-import {AppRoute, AuthorizationStatus} from '../const';
+import {AppRoute} from '../const';
 
 function App(){
   return (
@@ -22,7 +22,7 @@ function App(){
         <Route
           path={AppRoute.Favorites}
           element={
-            <PrivateRoute authorizationStatus={AuthorizationStatus.Auth}>
+            <PrivateRoute>
               <FavoritesPage/>
             </PrivateRoute>
           }

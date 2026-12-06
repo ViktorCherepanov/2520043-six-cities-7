@@ -1,12 +1,17 @@
+import {useSelector} from 'react-redux';
 import {Navigate} from 'react-router-dom';
 import {AppRoute, AuthorizationStatus} from '../../const';
+import {RootState} from '../../store';
 
 type PrivateRouteProps = {
-  authorizationStatus: AuthorizationStatus;
   children: JSX.Element;
 }
 
-function PrivateRoute({authorizationStatus, children}: PrivateRouteProps) {
+function PrivateRoute({children}: PrivateRouteProps) {
+  const authorizationStatus = useSelector(
+    (state: RootState) => state.authorizationStatus
+  );
+
   return (
     authorizationStatus === AuthorizationStatus.Auth
       ? children
