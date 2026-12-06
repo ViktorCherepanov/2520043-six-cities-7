@@ -15,6 +15,11 @@ const currentCustomIcon = L.icon({
   iconAnchor: [13, 39],
 });
 
+type MarkerWithOffer = {
+  marker: L.Marker;
+  offerId: string;
+};
+
 type MapProps = {
   offers: Offer[];
   city: City;
@@ -25,6 +30,7 @@ type MapProps = {
 function Map({offers, city, className = 'cities__map', activeOfferId}: MapProps) {
   const mapRef = useRef<HTMLDivElement | null>(null);
   const leafletMapRef = useRef<L.Map | null>(null);
+  const markersRef = useRef<MarkerWithOffer[]>([]);
 
   useEffect(() => {
     if (mapRef.current === null) {
@@ -56,21 +62,30 @@ function Map({offers, city, className = 'cities__map', activeOfferId}: MapProps)
       return;
     }
 
-    const markers = offers.map((offer) => L.marker(
-      [offer.location.latitude, offer.location.longitude],
-      {
-        icon: offer.id === activeOfferId
-          ? currentCustomIcon
-          : defaultCustomIcon,
-      }
-    ));
+    const markers = offers.map((offer) => ({
+      marker: L.marker(
+        [offer.location.latitude, offer.location.longitude],
+        {icon: defaultCustomIcon}
+      ),
+      offerId: offer.id,
+    }));
 
-    const markersLayer = L.layerGroup(markers).addTo(map);
+    const markersLayer = L.layerGroup(markers.map(({marker}) => marker)).addTo(map);
+    markersRef.current = markers;
 
     return () => {
       markersLayer.remove();
+      markersRef.current = [];
     };
-  }, [offers, activeOfferId]);
+  }, [offers]);
+
+  useEffect(() => {
+    markersRef.current.forEach(({marker, offerId}) => {
+      marker.setIcon(
+        offerId === activeOfferId ? currentCustomIcon : defaultCustomIcon
+      );
+    });
+  }, [activeOfferId]);
 
   return (
     <section className={`${className} map`} ref={mapRef}></section>
