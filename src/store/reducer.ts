@@ -6,6 +6,7 @@ import {City, Offer} from '../types/offer';
 type State = {
   city: City;
   offers: Offer[];
+  isOffersLoaded: boolean;
   sortType: SortType;
   activeOfferId: string | null;
 };
@@ -13,6 +14,7 @@ type State = {
 const initialState: State = {
   city: CITIES[0],
   offers: [],
+  isOffersLoaded: false,
   sortType: SortType.Popular,
   activeOfferId: null,
 };
@@ -21,8 +23,10 @@ const reducer = (state: State = initialState, action: Actions): State => {
   switch (action.type) {
     case ActionType.ChangeCity:
       return {...state, city: action.payload};
-    case ActionType.FillOffersList:
+    case ActionType.LoadOffers:
       return {...state, offers: action.payload};
+    case ActionType.SetOffersLoaded:
+      return {...state, isOffersLoaded: action.payload};
     case ActionType.ChangeSort:
       return {...state, sortType: action.payload};
     case ActionType.ChangeActiveOffer:

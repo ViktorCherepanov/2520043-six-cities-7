@@ -6,13 +6,8 @@ import OfferPage from '../pages/offer-page/offer-page.tsx';
 import NotFoundPage from '../pages/not-found-page/not-found-page.tsx';
 import PrivateRoute from '../components/private-route/private-route.tsx';
 import {AppRoute, AuthorizationStatus} from '../const';
-import {Offer} from '../types/offer';
 
-type AppProps = {
-  offers: Offer[];
-};
-
-function App({offers}: AppProps){
+function App(){
   return (
     <BrowserRouter>
       <Routes>
@@ -28,7 +23,7 @@ function App({offers}: AppProps){
           path={AppRoute.Favorites}
           element={
             <PrivateRoute authorizationStatus={AuthorizationStatus.Auth}>
-              <FavoritesPage offers={offers}/>
+              <FavoritesPage/>
             </PrivateRoute>
           }
         />
