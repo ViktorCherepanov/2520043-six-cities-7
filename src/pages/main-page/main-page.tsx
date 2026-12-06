@@ -7,7 +7,7 @@ import OffersList from '../../components/offers-list/offers-list.tsx';
 import SortingOptions from '../../components/sorting-options/sorting-options.tsx';
 import {AppRoute, SortType} from '../../const';
 import {CITIES} from '../../mocks/cities';
-import {changeCity, changeSort} from '../../store/action';
+import {changeActiveOffer, changeCity, changeSort} from '../../store/action';
 import {RootState} from '../../store';
 
 function MainPage() {
@@ -17,6 +17,7 @@ function MainPage() {
   const dispatch = useDispatch();
 
   const cityOffers = offers.filter((offer) => offer.city.name === city.name);
+  const activeOfferId = useSelector((state: RootState) => state.activeOfferId);
 
   const sortedCityOffers = useMemo(() => {
     switch (sortType) {
@@ -94,11 +95,19 @@ function MainPage() {
                 onSortTypeChange={(selectedSortType) => dispatch(changeSort(selectedSortType))}
               />
               <div className="cities__places-list places__list tabs__content">
-                <OffersList offers={sortedCityOffers} />
+                <OffersList
+                  offers={sortedCityOffers}
+                  onMouseEnter={(id) => dispatch(changeActiveOffer(id))}
+                  onMouseLeave={() => dispatch(changeActiveOffer(null))}
+                />
               </div>
             </section>
             <div className="cities__right-section">
-              <Map offers={sortedCityOffers} city={city} />
+              <Map
+                offers={sortedCityOffers}
+                city={city}
+                activeOfferId={activeOfferId}
+              />
             </div>
           </div>
         </div>

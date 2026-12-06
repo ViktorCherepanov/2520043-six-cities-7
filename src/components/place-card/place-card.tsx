@@ -7,15 +7,17 @@ type PlaceCardProps = {
   offer: Offer;
   cardType?: PlaceCardType;
   onMouseEnter?: (id: string) => void;
+  onMouseLeave?: () => void;
 }
 
-function PlaceCard({offer, cardType = 'cities', onMouseEnter}: PlaceCardProps){
+function PlaceCard({offer, cardType = 'cities', onMouseEnter, onMouseLeave}: PlaceCardProps){
   const {id, title, type, price, isPremium, rating, previewImage} = offer;
   const isFavorites = cardType === 'favorites';
 
   return (
     <article className={`${cardType}__card place-card`}
       onMouseEnter={() => onMouseEnter?.(id)}
+      onMouseLeave={() => onMouseLeave?.()}
     >
       {isPremium &&
         <div className="place-card__mark">
