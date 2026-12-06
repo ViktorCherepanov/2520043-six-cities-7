@@ -1,19 +1,24 @@
 import {useDispatch, useSelector} from 'react-redux';
-import {useMemo} from 'react';
 import {Link} from 'react-router-dom';
 import CitiesList from '../../components/cities-list/cities-list.tsx';
 import Map from '../../components/map/map.tsx';
 import OffersList from '../../components/offers-list/offers-list.tsx';
 import SortingOptions from '../../components/sorting-options/sorting-options.tsx';
 import Spinner from '../../components/spinner/spinner.tsx';
-import {AppRoute, AuthorizationStatus, SortType} from '../../const';
+import {AppRoute, AuthorizationStatus} from '../../const';
 import {CITIES} from '../../mocks/cities';
 import {changeActiveOffer, changeCity, changeSort} from '../../store/action';
 import {RootState} from '../../store';
+import {
+  selectCity,
+  selectFavoritesCount,
+  selectSortedCityOffers,
+} from '../../store/selectors';
 
 function MainPage() {
-  const city = useSelector((state: RootState) => state.appProcess.city);
-  const offers = useSelector((state: RootState) => state.offersData.offers);
+  const city = useSelector(selectCity);
+  const sortedCityOffers = useSelector(selectSortedCityOffers);
+  const favoritesCount = useSelector(selectFavoritesCount);
   const sortType = useSelector((state: RootState) => state.appProcess.sortType);
   const isOffersLoaded = useSelector(
     (state: RootState) => state.offersData.isOffersLoaded
@@ -25,25 +30,9 @@ function MainPage() {
   const dispatch = useDispatch();
 
   const isAuthorized = authorizationStatus === AuthorizationStatus.Auth;
-  const favoritesCount = offers.filter((offer) => offer.isFavorite).length;
-
-  const cityOffers = offers.filter((offer) => offer.city.name === city.name);
   const activeOfferId = useSelector(
     (state: RootState) => state.appProcess.activeOfferId
   );
-
-  const sortedCityOffers = useMemo(() => {
-    switch (sortType) {
-      case SortType.PriceLowToHigh:
-        return [...cityOffers].sort((a, b) => a.price - b.price);
-      case SortType.PriceHighToLow:
-        return [...cityOffers].sort((a, b) => b.price - a.price);
-      case SortType.TopRatedFirst:
-        return [...cityOffers].sort((a, b) => b.rating - a.rating);
-      default:
-        return cityOffers;
-    }
-  }, [cityOffers, sortType]);
 
   return (
     <div className="page page--gray page--main">
@@ -122,7 +111,7 @@ function MainPage() {
               <div className="cities__places-container container">
                 <section className="cities__places places">
                   <h2 className="visually-hidden">Places</h2>
-                  <b className="places__found">{cityOffers.length} places to stay in {city.name}</b>
+                  <b className="places__found">{sortedCityOffers.length} places to stay in {city.name}</b>
                   <SortingOptions
                     activeSortType={sortType}
                     onSortTypeChange={(selectedSortType) => dispatch(changeSort(selectedSortType))}
