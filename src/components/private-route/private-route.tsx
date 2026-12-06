@@ -9,7 +9,7 @@ type PrivateRouteProps = {
 
 function PrivateRoute({children}: PrivateRouteProps) {
   const authorizationStatus = useSelector(
-    (state: RootState) => state.authorizationStatus
+    (state: RootState) => state.userProcess.authorizationStatus
   );
 
   return (

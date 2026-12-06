@@ -1,5 +1,5 @@
 import {useDispatch, useSelector} from 'react-redux';
-import {useMemo} from 'react';
+import {useCallback} from 'react';
 import {Link} from 'react-router-dom';
 import CitiesList from '../../components/cities-list/cities-list.tsx';
 import Map from '../../components/map/map.tsx';
@@ -10,36 +10,51 @@ import {AppRoute, AuthorizationStatus, SortType} from '../../const';
 import {CITIES} from '../../mocks/cities';
 import {changeActiveOffer, changeCity, changeSort} from '../../store/action';
 import {RootState} from '../../store';
+import {
+  selectCity,
+  selectFavoritesCount,
+  selectSortedCityOffers,
+} from '../../store/selectors';
+import {City} from '../../types/offer';
 
 function MainPage() {
-  const city = useSelector((state: RootState) => state.city);
-  const offers = useSelector((state: RootState) => state.offers);
-  const sortType = useSelector((state: RootState) => state.sortType);
-  const isOffersLoaded = useSelector((state: RootState) => state.isOffersLoaded);
-  const authorizationStatus = useSelector(
-    (state: RootState) => state.authorizationStatus
+  const city = useSelector(selectCity);
+  const sortedCityOffers = useSelector(selectSortedCityOffers);
+  const favoritesCount = useSelector(selectFavoritesCount);
+  const sortType = useSelector((state: RootState) => state.appProcess.sortType);
+  const isOffersLoaded = useSelector(
+    (state: RootState) => state.offersData.isOffersLoaded
   );
-  const userEmail = useSelector((state: RootState) => state.userEmail);
+  const authorizationStatus = useSelector(
+    (state: RootState) => state.userProcess.authorizationStatus
+  );
+  const userEmail = useSelector((state: RootState) => state.userProcess.userEmail);
   const dispatch = useDispatch();
 
+  const handleCityClick = useCallback(
+    (selectedCity: City) => dispatch(changeCity(selectedCity)),
+    [dispatch]
+  );
+
+  const handleSortTypeChange = useCallback(
+    (selectedSortType: SortType) => dispatch(changeSort(selectedSortType)),
+    [dispatch]
+  );
+
+  const handleOfferEnter = useCallback(
+    (id: string) => dispatch(changeActiveOffer(id)),
+    [dispatch]
+  );
+
+  const handleOfferLeave = useCallback(
+    () => dispatch(changeActiveOffer(null)),
+    [dispatch]
+  );
+
   const isAuthorized = authorizationStatus === AuthorizationStatus.Auth;
-  const favoritesCount = offers.filter((offer) => offer.isFavorite).length;
-
-  const cityOffers = offers.filter((offer) => offer.city.name === city.name);
-  const activeOfferId = useSelector((state: RootState) => state.activeOfferId);
-
-  const sortedCityOffers = useMemo(() => {
-    switch (sortType) {
-      case SortType.PriceLowToHigh:
-        return [...cityOffers].sort((a, b) => a.price - b.price);
-      case SortType.PriceHighToLow:
-        return [...cityOffers].sort((a, b) => b.price - a.price);
-      case SortType.TopRatedFirst:
-        return [...cityOffers].sort((a, b) => b.rating - a.rating);
-      default:
-        return cityOffers;
-    }
-  }, [cityOffers, sortType]);
+  const activeOfferId = useSelector(
+    (state: RootState) => state.appProcess.activeOfferId
+  );
 
   return (
     <div className="page page--gray page--main">
@@ -108,7 +123,7 @@ function MainPage() {
             <CitiesList
               cities={CITIES}
               activeCity={city}
-              onCityClick={(selectedCity) => dispatch(changeCity(selectedCity))}
+              onCityClick={handleCityClick}
             />
           </section>
         </div>
@@ -118,16 +133,16 @@ function MainPage() {
               <div className="cities__places-container container">
                 <section className="cities__places places">
                   <h2 className="visually-hidden">Places</h2>
-                  <b className="places__found">{cityOffers.length} places to stay in {city.name}</b>
+                  <b className="places__found">{sortedCityOffers.length} places to stay in {city.name}</b>
                   <SortingOptions
                     activeSortType={sortType}
-                    onSortTypeChange={(selectedSortType) => dispatch(changeSort(selectedSortType))}
+                    onSortTypeChange={handleSortTypeChange}
                   />
                   <div className="cities__places-list places__list tabs__content">
                     <OffersList
                       offers={sortedCityOffers}
-                      onMouseEnter={(id) => dispatch(changeActiveOffer(id))}
-                      onMouseLeave={() => dispatch(changeActiveOffer(null))}
+                      onMouseEnter={handleOfferEnter}
+                      onMouseLeave={handleOfferLeave}
                     />
                   </div>
                 </section>
