@@ -3,7 +3,8 @@ import {SortType} from '../const';
 
 export enum ActionType {
   ChangeCity = 'CHANGE_CITY',
-  FillOffersList = 'FILL_OFFERS_LIST',
+  LoadOffers = 'LOAD_OFFERS',
+  SetOffersLoaded = 'SET_OFFERS_LOADED',
   ChangeSort = 'CHANGE_SORT',
   ChangeActiveOffer = 'CHANGE_ACTIVE_OFFER',
 }
@@ -13,9 +14,14 @@ export const changeCity = (city: City) => ({
   payload: city,
 } as const);
 
-export const fillOffers = (offers: Offer[]) => ({
-  type: ActionType.FillOffersList,
+export const loadOffers = (offers: Offer[]) => ({
+  type: ActionType.LoadOffers,
   payload: offers,
+} as const);
+
+export const setOffersLoaded = (isOffersLoaded: boolean) => ({
+  type: ActionType.SetOffersLoaded,
+  payload: isOffersLoaded,
 } as const);
 
 export const changeSort = (sortType: SortType) => ({
@@ -30,6 +36,7 @@ export const changeActiveOffer = (activeOfferId: string | null) => ({
 
 export type Actions =
   | ReturnType<typeof changeCity>
-  | ReturnType<typeof fillOffers>
+  | ReturnType<typeof loadOffers>
+  | ReturnType<typeof setOffersLoaded>
   | ReturnType<typeof changeSort>
   | ReturnType<typeof changeActiveOffer>;
