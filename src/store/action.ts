@@ -1,8 +1,11 @@
 import {City, Offer} from '../types/offer';
+import {SortType} from '../const';
 
 export enum ActionType {
   ChangeCity = 'CHANGE_CITY',
   FillOffersList = 'FILL_OFFERS_LIST',
+  ChangeSort = 'CHANGE_SORT',
+  ChangeActiveOffer = 'CHANGE_ACTIVE_OFFER',
 }
 
 export const changeCity = (city: City) => ({
@@ -15,4 +18,18 @@ export const fillOffers = (offers: Offer[]) => ({
   payload: offers,
 } as const);
 
-export type Actions = ReturnType<typeof changeCity> | ReturnType<typeof fillOffers>;
+export const changeSort = (sortType: SortType) => ({
+  type: ActionType.ChangeSort,
+  payload: sortType,
+} as const);
+
+export const changeActiveOffer = (activeOfferId: string | null) => ({
+  type: ActionType.ChangeActiveOffer,
+  payload: activeOfferId,
+} as const);
+
+export type Actions =
+  | ReturnType<typeof changeCity>
+  | ReturnType<typeof fillOffers>
+  | ReturnType<typeof changeSort>
+  | ReturnType<typeof changeActiveOffer>;
