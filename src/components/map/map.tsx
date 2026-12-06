@@ -9,13 +9,20 @@ const defaultCustomIcon = L.icon({
   iconAnchor: [13, 39],
 });
 
+const currentCustomIcon = L.icon({
+  iconUrl: 'img/pin-active.svg',
+  iconSize: [27, 39],
+  iconAnchor: [13, 39],
+});
+
 type MapProps = {
   offers: Offer[];
   city: City;
   className?: string;
+  activeOfferId?: string | null;
 };
 
-function Map({offers, city, className = 'cities__map'}: MapProps) {
+function Map({offers, city, className = 'cities__map', activeOfferId}: MapProps) {
   const mapRef = useRef<HTMLDivElement | null>(null);
   const leafletMapRef = useRef<L.Map | null>(null);
 
@@ -51,7 +58,11 @@ function Map({offers, city, className = 'cities__map'}: MapProps) {
 
     const markers = offers.map((offer) => L.marker(
       [offer.location.latitude, offer.location.longitude],
-      {icon: defaultCustomIcon}
+      {
+        icon: offer.id === activeOfferId
+          ? currentCustomIcon
+          : defaultCustomIcon,
+      }
     ));
 
     const markersLayer = L.layerGroup(markers).addTo(map);
@@ -59,7 +70,7 @@ function Map({offers, city, className = 'cities__map'}: MapProps) {
     return () => {
       markersLayer.remove();
     };
-  }, [offers]);
+  }, [offers, activeOfferId]);
 
   return (
     <section className={`${className} map`} ref={mapRef}></section>

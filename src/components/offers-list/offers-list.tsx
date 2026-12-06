@@ -1,15 +1,14 @@
-import {useState} from 'react';
 import PlaceCard, {PlaceCardType} from '../place-card/place-card.tsx';
 import {Offer} from '../../types/offer';
 
 type OffersListProps = {
   offers: Offer[];
   cardType?: PlaceCardType;
+  onMouseEnter?: (id: string) => void;
+  onMouseLeave?: () => void;
 }
 
-function OffersList({offers, cardType = 'cities'}: OffersListProps) {
-  const [, setActiveOfferId] = useState<string | null>(null);
-
+function OffersList({offers, cardType = 'cities', onMouseEnter, onMouseLeave}: OffersListProps) {
   return (
     <>
       {offers.map((offer) => (
@@ -17,7 +16,8 @@ function OffersList({offers, cardType = 'cities'}: OffersListProps) {
           key={offer.id}
           offer={offer}
           cardType={cardType}
-          onMouseEnter={setActiveOfferId}
+          onMouseEnter={onMouseEnter}
+          onMouseLeave={onMouseLeave}
         />
       ))}
     </>
