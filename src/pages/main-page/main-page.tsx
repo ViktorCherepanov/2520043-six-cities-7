@@ -1,15 +1,19 @@
+import {useDispatch, useSelector} from 'react-redux';
 import {Link} from 'react-router-dom';
+import CitiesList from '../../components/cities-list/cities-list.tsx';
 import Map from '../../components/map/map.tsx';
 import OffersList from '../../components/offers-list/offers-list.tsx';
 import {AppRoute} from '../../const';
-import {Offer} from '../../types/offer.ts';
+import {CITIES} from '../../mocks/cities';
+import {changeCity} from '../../store/action';
+import {RootState} from '../../store';
 
-type MainPageProps = {
-  offers: Offer[];
-}
+function MainPage() {
+  const city = useSelector((state: RootState) => state.city);
+  const offers = useSelector((state: RootState) => state.offers);
+  const dispatch = useDispatch();
 
-function MainPage({offers}: MainPageProps) {
-  const currentCity = offers[0]?.city;
+  const cityOffers = offers.filter((offer) => offer.city.name === city.name);
 
   return (
     <div className="page page--gray page--main">
@@ -57,47 +61,18 @@ function MainPage({offers}: MainPageProps) {
         <h1 className="visually-hidden">Cities</h1>
         <div className="tabs">
           <section className="locations container">
-            <ul className="locations__list tabs__list">
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Paris</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Cologne</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Brussels</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a
-                  className="locations__item-link tabs__item tabs__item--active"
-                >
-                  <span>Amsterdam</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Hamburg</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Dusseldorf</span>
-                </a>
-              </li>
-            </ul>
+            <CitiesList
+              cities={CITIES}
+              activeCity={city}
+              onCityClick={(selectedCity) => dispatch(changeCity(selectedCity))}
+            />
           </section>
         </div>
         <div className="cities">
           <div className="cities__places-container container">
             <section className="cities__places places">
               <h2 className="visually-hidden">Places</h2>
-              <b className="places__found">{offers.length} places to stay in Amsterdam</b>
+              <b className="places__found">{cityOffers.length} places to stay in {city.name}</b>
               <form className="places__sorting" action="#" method="get">
                 <span className="places__sorting-caption">Sort by</span>
                 <span className="places__sorting-type" tabIndex={0}>
@@ -122,12 +97,11 @@ function MainPage({offers}: MainPageProps) {
                 </ul>
               </form>
               <div className="cities__places-list places__list tabs__content">
-                <OffersList offers={offers} />
+                <OffersList offers={cityOffers} />
               </div>
             </section>
             <div className="cities__right-section">
-              {currentCity &&
-                <Map offers={offers} city={currentCity} />}
+              <Map offers={cityOffers} city={city} />
             </div>
           </div>
         </div>
