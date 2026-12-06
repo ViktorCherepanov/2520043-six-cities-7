@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import {Link} from 'react-router-dom';
 import {Offer} from '../../types/offer';
 
@@ -70,4 +71,6 @@ function PlaceCard({offer, cardType = 'cities', onMouseEnter, onMouseLeave}: Pla
   );
 }
 
-export default PlaceCard;
+const MemoizedPlaceCard = memo(PlaceCard);
+
+export default MemoizedPlaceCard;
