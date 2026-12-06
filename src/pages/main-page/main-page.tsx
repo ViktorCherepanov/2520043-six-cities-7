@@ -6,7 +6,7 @@ import Map from '../../components/map/map.tsx';
 import OffersList from '../../components/offers-list/offers-list.tsx';
 import SortingOptions from '../../components/sorting-options/sorting-options.tsx';
 import Spinner from '../../components/spinner/spinner.tsx';
-import {AppRoute, SortType} from '../../const';
+import {AppRoute, AuthorizationStatus, SortType} from '../../const';
 import {CITIES} from '../../mocks/cities';
 import {changeActiveOffer, changeCity, changeSort} from '../../store/action';
 import {RootState} from '../../store';
@@ -16,7 +16,14 @@ function MainPage() {
   const offers = useSelector((state: RootState) => state.offers);
   const sortType = useSelector((state: RootState) => state.sortType);
   const isOffersLoaded = useSelector((state: RootState) => state.isOffersLoaded);
+  const authorizationStatus = useSelector(
+    (state: RootState) => state.authorizationStatus
+  );
+  const userEmail = useSelector((state: RootState) => state.userEmail);
   const dispatch = useDispatch();
+
+  const isAuthorized = authorizationStatus === AuthorizationStatus.Auth;
+  const favoritesCount = offers.filter((offer) => offer.isFavorite).length;
 
   const cityOffers = offers.filter((offer) => offer.city.name === city.name);
   const activeOfferId = useSelector((state: RootState) => state.activeOfferId);
@@ -51,25 +58,43 @@ function MainPage() {
             <nav className="header__nav">
               <ul className="header__nav-list">
                 <li className="header__nav-item user">
-                  <Link className="header__nav-link header__nav-link--profile"
-                    to={AppRoute.Favorites}
-                  >
-                    <div
-                      className="header__avatar-wrapper user__avatar-wrapper"
-                    >
-                    </div>
-                    <span
-                      className="header__user-name user__name"
-                    >Oliver.conner@gmail.com
-                    </span>
-                    <span className="header__favorite-count">3</span>
-                  </Link>
+                  {isAuthorized
+                    ? (
+                      <Link
+                        className="header__nav-link header__nav-link--profile"
+                        to={AppRoute.Favorites}
+                      >
+                        <div
+                          className="header__avatar-wrapper user__avatar-wrapper"
+                        >
+                        </div>
+                        <span className="header__user-name user__name">
+                          {userEmail}
+                        </span>
+                        <span className="header__favorite-count">
+                          {favoritesCount}
+                        </span>
+                      </Link>
+                    )
+                    : (
+                      <Link
+                        className="header__nav-link header__nav-link--profile"
+                        to={AppRoute.Login}
+                      >
+                        <div
+                          className="header__avatar-wrapper user__avatar-wrapper"
+                        >
+                        </div>
+                        <span className="header__login">Sign in</span>
+                      </Link>
+                    )}
                 </li>
-                <li className="header__nav-item">
-                  <a className="header__nav-link" href="#">
-                    <span className="header__signout">Sign out</span>
-                  </a>
-                </li>
+                {isAuthorized &&
+                  <li className="header__nav-item">
+                    <a className="header__nav-link" href="#">
+                      <span className="header__signout">Sign out</span>
+                    </a>
+                  </li>}
               </ul>
             </nav>
           </div>
