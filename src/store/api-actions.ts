@@ -34,3 +34,13 @@ export const checkAuthAction =
         dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
       }
     };
+
+export const loginAction =
+  ({email, password}: {email: string; password: string}) =>
+    async (dispatch: Dispatch, _getState: () => unknown, api: AxiosInstance) => {
+      const {data} = await api.post<AuthInfo>('/login', {email, password});
+      saveToken(data.token);
+      api.defaults.headers.common['x-token'] = data.token;
+      dispatch(requireAuthorization(AuthorizationStatus.Auth));
+      dispatch(setUserEmail(data.email));
+    };
