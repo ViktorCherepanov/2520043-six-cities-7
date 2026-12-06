@@ -5,7 +5,7 @@ import {AppRoute} from '../../const';
 import {RootState} from '../../store';
 
 function FavoritesPage() {
-  const offers = useSelector((state: RootState) => state.offers);
+  const offers = useSelector((state: RootState) => state.offersData.offers);
   const favoriteOffers = offers.filter((offer) => offer.isFavorite);
   const cities = [...new Set(favoriteOffers.map((offer) => offer.city.name))];
 

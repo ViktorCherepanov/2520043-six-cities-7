@@ -12,21 +12,25 @@ import {changeActiveOffer, changeCity, changeSort} from '../../store/action';
 import {RootState} from '../../store';
 
 function MainPage() {
-  const city = useSelector((state: RootState) => state.city);
-  const offers = useSelector((state: RootState) => state.offers);
-  const sortType = useSelector((state: RootState) => state.sortType);
-  const isOffersLoaded = useSelector((state: RootState) => state.isOffersLoaded);
-  const authorizationStatus = useSelector(
-    (state: RootState) => state.authorizationStatus
+  const city = useSelector((state: RootState) => state.appProcess.city);
+  const offers = useSelector((state: RootState) => state.offersData.offers);
+  const sortType = useSelector((state: RootState) => state.appProcess.sortType);
+  const isOffersLoaded = useSelector(
+    (state: RootState) => state.offersData.isOffersLoaded
   );
-  const userEmail = useSelector((state: RootState) => state.userEmail);
+  const authorizationStatus = useSelector(
+    (state: RootState) => state.userProcess.authorizationStatus
+  );
+  const userEmail = useSelector((state: RootState) => state.userProcess.userEmail);
   const dispatch = useDispatch();
 
   const isAuthorized = authorizationStatus === AuthorizationStatus.Auth;
   const favoritesCount = offers.filter((offer) => offer.isFavorite).length;
 
   const cityOffers = offers.filter((offer) => offer.city.name === city.name);
-  const activeOfferId = useSelector((state: RootState) => state.activeOfferId);
+  const activeOfferId = useSelector(
+    (state: RootState) => state.appProcess.activeOfferId
+  );
 
   const sortedCityOffers = useMemo(() => {
     switch (sortType) {
