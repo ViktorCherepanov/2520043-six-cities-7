@@ -11,6 +11,8 @@ type OffersDataState = {
   comments: Review[];
   isCommentsLoaded: boolean;
   isCommentSending: boolean;
+  favorites: Offer[];
+  isFavoritesLoaded: boolean;
 };
 
 const initialState: OffersDataState = {
@@ -22,6 +24,8 @@ const initialState: OffersDataState = {
   comments: [],
   isCommentsLoaded: false,
   isCommentSending: false,
+  favorites: [],
+  isFavoritesLoaded: false,
 };
 
 const offersData = (state: OffersDataState = initialState, action: Actions): OffersDataState => {
@@ -46,9 +50,16 @@ const offersData = (state: OffersDataState = initialState, action: Actions): Off
         offers: state.offers.map((offer) =>
           offer.id === action.payload.id ? action.payload : offer
         ),
+        favorites: state.favorites.map((offer) =>
+          offer.id === action.payload.id ? action.payload : offer
+        ),
         offer:
           state.offer?.id === action.payload.id ? action.payload : state.offer,
       };
+    case ActionType.LoadFavorites:
+      return {...state, favorites: action.payload};
+    case ActionType.SetFavoritesLoaded:
+      return {...state, isFavoritesLoaded: action.payload};
     case ActionType.AddComment:
       return {...state, comments: [...state.comments, action.payload]};
     case ActionType.SetCommentSending:

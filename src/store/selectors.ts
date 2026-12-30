@@ -27,12 +27,7 @@ export const selectSortedCityOffers = createSelector(
   }
 );
 
-export const selectFavoriteOffers = createSelector(
-  [selectOffers],
-  (offers) => offers.filter((offer) => offer.isFavorite)
-);
-
 export const selectFavoritesCount = createSelector(
-  [selectFavoriteOffers],
-  (favoriteOffers) => favoriteOffers.length
+  [selectOffers],
+  (offers) => offers.filter((offer) => offer.isFavorite).length
 );

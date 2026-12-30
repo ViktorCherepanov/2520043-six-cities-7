@@ -9,6 +9,8 @@ export enum ActionType {
   LoadOffer = 'LOAD_OFFER',
   SetOfferLoaded = 'SET_OFFER_LOADED',
   LoadNearbyOffers = 'LOAD_NEARBY_OFFERS',
+  LoadFavorites = 'LOAD_FAVORITES',
+  SetFavoritesLoaded = 'SET_FAVORITES_LOADED',
   LoadComments = 'LOAD_COMMENTS',
   SetCommentsLoaded = 'SET_COMMENTS_LOADED',
   AddComment = 'ADD_COMMENT',
@@ -48,6 +50,16 @@ export const setOfferLoaded = (isOfferLoaded: boolean) => ({
 export const loadNearbyOffers = (nearbyOffers: Offer[]) => ({
   type: ActionType.LoadNearbyOffers,
   payload: nearbyOffers,
+} as const);
+
+export const loadFavorites = (favorites: Offer[]) => ({
+  type: ActionType.LoadFavorites,
+  payload: favorites,
+} as const);
+
+export const setFavoritesLoaded = (isFavoritesLoaded: boolean) => ({
+  type: ActionType.SetFavoritesLoaded,
+  payload: isFavoritesLoaded,
 } as const);
 
 export const loadComments = (comments: Review[]) => ({
@@ -102,6 +114,8 @@ export type Actions =
   | ReturnType<typeof loadOffer>
   | ReturnType<typeof setOfferLoaded>
   | ReturnType<typeof loadNearbyOffers>
+  | ReturnType<typeof loadFavorites>
+  | ReturnType<typeof setFavoritesLoaded>
   | ReturnType<typeof loadComments>
   | ReturnType<typeof setCommentsLoaded>
   | ReturnType<typeof addComment>

@@ -4,12 +4,14 @@ import {Dispatch} from 'redux';
 import {
   addComment,
   loadComments,
+  loadFavorites,
   loadNearbyOffers,
   loadOffer,
   loadOffers,
   requireAuthorization,
   setCommentSending,
   setCommentsLoaded,
+  setFavoritesLoaded,
   setOfferLoaded,
   setOffersLoaded,
   setUserEmail,
@@ -134,4 +136,15 @@ export const toggleFavoriteAction =
     async (dispatch: Dispatch, _getState: () => unknown, api: AxiosInstance) => {
       const {data} = await api.post<Offer>(`/favorite/${offerId}/${status}`);
       dispatch(updateOffer(data));
+    };
+
+export const fetchFavoritesAction =
+  () =>
+    async (dispatch: Dispatch, _getState: () => unknown, api: AxiosInstance) => {
+      try {
+        const {data} = await api.get<Offer[]>('/favorite');
+        dispatch(loadFavorites(data));
+      } finally {
+        dispatch(setFavoritesLoaded(true));
+      }
     };

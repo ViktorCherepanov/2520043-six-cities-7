@@ -1,15 +1,32 @@
-import {useSelector} from 'react-redux';
+import {useEffect} from 'react';
+import {useDispatch, useSelector} from 'react-redux';
 import {Link} from 'react-router-dom';
 import PlaceCard from '../../components/place-card/place-card.tsx';
+import Spinner from '../../components/spinner/spinner.tsx';
 import {AppRoute} from '../../const';
-import {selectFavoriteOffers} from '../../store/selectors';
+import {fetchFavoritesAction} from '../../store/api-actions';
+import {AppDispatch, RootState} from '../../store';
 
 function FavoritesPage() {
-  const favoriteOffers = useSelector(selectFavoriteOffers);
+  const dispatch = useDispatch<AppDispatch>();
+  const favorites = useSelector((state: RootState) => state.offersData.favorites);
+  const isFavoritesLoaded = useSelector(
+    (state: RootState) => state.offersData.isFavoritesLoaded
+  );
+
+  useEffect(() => {
+    dispatch(fetchFavoritesAction());
+  }, [dispatch]);
+
+  if (!isFavoritesLoaded) {
+    return <Spinner/>;
+  }
+
+  const favoriteOffers = favorites;
   const cities = [...new Set(favoriteOffers.map((offer) => offer.city.name))];
 
   return (
-    <div className="page">
+    <div className={favoriteOffers.length === 0 ? 'page page--favorites-empty' : 'page'}>
       <header className="header">
         <div className="container">
           <div className="header__wrapper">
@@ -48,37 +65,55 @@ function FavoritesPage() {
         </div>
       </header>
 
-      <main className="page__main page__main--favorites">
-        <div className="page__favorites-container container">
-          <section className="favorites">
-            <h1 className="favorites__title">Saved listing</h1>
-            <ul className="favorites__list">
-              {cities.map((city) => (
-                <li className="favorites__locations-items" key={city}>
-                  <div className="favorites__locations locations locations--current">
-                    <div className="locations__item">
-                      <a className="locations__item-link" href="#">
-                        <span>{city}</span>
-                      </a>
-                    </div>
-                  </div>
-                  <div className="favorites__places">
-                    {favoriteOffers
-                      .filter((offer) => offer.city.name === city)
-                      .map((offer) => (
-                        <PlaceCard
-                          key={offer.id}
-                          offer={offer}
-                          cardType="favorites"
-                        />
-                      ))}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-      </main>
+      {favoriteOffers.length === 0
+        ? (
+          <main className="page__main page__main--favorites page__main--favorites-empty">
+            <div className="page__favorites-container container">
+              <section className="favorites favorites--empty">
+                <h1 className="visually-hidden">Favorites (empty)</h1>
+                <div className="favorites__status-wrapper">
+                  <b className="favorites__status">Nothing yet saved.</b>
+                  <p className="favorites__status-description">
+                    Save properties to narrow down search or plan your future trips.
+                  </p>
+                </div>
+              </section>
+            </div>
+          </main>
+        )
+        : (
+          <main className="page__main page__main--favorites">
+            <div className="page__favorites-container container">
+              <section className="favorites">
+                <h1 className="favorites__title">Saved listing</h1>
+                <ul className="favorites__list">
+                  {cities.map((city) => (
+                    <li className="favorites__locations-items" key={city}>
+                      <div className="favorites__locations locations locations--current">
+                        <div className="locations__item">
+                          <a className="locations__item-link" href="#">
+                            <span>{city}</span>
+                          </a>
+                        </div>
+                      </div>
+                      <div className="favorites__places">
+                        {favoriteOffers
+                          .filter((offer) => offer.city.name === city)
+                          .map((offer) => (
+                            <PlaceCard
+                              key={offer.id}
+                              offer={offer}
+                              cardType="favorites"
+                            />
+                          ))}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+          </main>
+        )}
       <footer className="footer container">
         <Link className="footer__logo-link" to={AppRoute.Main}>
           <img className="footer__logo" src="img/logo.svg" alt="6 cities logo"
