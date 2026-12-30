@@ -40,6 +40,15 @@ const offersData = (state: OffersDataState = initialState, action: Actions): Off
       return {...state, comments: action.payload};
     case ActionType.SetCommentsLoaded:
       return {...state, isCommentsLoaded: action.payload};
+    case ActionType.UpdateOffer:
+      return {
+        ...state,
+        offers: state.offers.map((offer) =>
+          offer.id === action.payload.id ? action.payload : offer
+        ),
+        offer:
+          state.offer?.id === action.payload.id ? action.payload : state.offer,
+      };
     case ActionType.AddComment:
       return {...state, comments: [...state.comments, action.payload]};
     case ActionType.SetCommentSending:

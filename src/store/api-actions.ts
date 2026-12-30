@@ -13,6 +13,7 @@ import {
   setOfferLoaded,
   setOffersLoaded,
   setUserEmail,
+  updateOffer,
 } from './action';
 import {AuthorizationStatus} from '../const';
 import {Offer} from '../types/offer';
@@ -126,4 +127,11 @@ export const postCommentAction =
       } finally {
         dispatch(setCommentSending(false));
       }
+    };
+
+export const toggleFavoriteAction =
+  ({offerId, status}: {offerId: string; status: number}) =>
+    async (dispatch: Dispatch, _getState: () => unknown, api: AxiosInstance) => {
+      const {data} = await api.post<Offer>(`/favorite/${offerId}/${status}`);
+      dispatch(updateOffer(data));
     };

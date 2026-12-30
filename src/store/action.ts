@@ -17,6 +17,7 @@ export enum ActionType {
   SetUserEmail = 'SET_USER_EMAIL',
   ChangeSort = 'CHANGE_SORT',
   ChangeActiveOffer = 'CHANGE_ACTIVE_OFFER',
+  UpdateOffer = 'UPDATE_OFFER',
 }
 
 export const changeCity = (city: City) => ({
@@ -89,6 +90,11 @@ export const changeActiveOffer = (activeOfferId: string | null) => ({
   payload: activeOfferId,
 } as const);
 
+export const updateOffer = (updatedOffer: Offer) => ({
+  type: ActionType.UpdateOffer,
+  payload: updatedOffer,
+} as const);
+
 export type Actions =
   | ReturnType<typeof changeCity>
   | ReturnType<typeof loadOffers>
@@ -103,4 +109,5 @@ export type Actions =
   | ReturnType<typeof requireAuthorization>
   | ReturnType<typeof setUserEmail>
   | ReturnType<typeof changeSort>
-  | ReturnType<typeof changeActiveOffer>;
+  | ReturnType<typeof changeActiveOffer>
+  | ReturnType<typeof updateOffer>;

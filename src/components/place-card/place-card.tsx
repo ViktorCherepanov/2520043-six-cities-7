@@ -1,6 +1,11 @@
-import {memo} from 'react';
-import {Link} from 'react-router-dom';
+import {memo, useCallback} from 'react';
+import type {MouseEvent} from 'react';
+import {useDispatch, useSelector} from 'react-redux';
+import {Link, useNavigate} from 'react-router-dom';
+import {AppRoute, AuthorizationStatus} from '../../const';
 import {Offer} from '../../types/offer';
+import {AppDispatch, RootState} from '../../store';
+import {toggleFavoriteAction} from '../../store/api-actions';
 
 export type PlaceCardType = 'cities' | 'favorites' | 'near-places';
 
@@ -12,8 +17,28 @@ type PlaceCardProps = {
 }
 
 function PlaceCard({offer, cardType = 'cities', onMouseEnter, onMouseLeave}: PlaceCardProps){
-  const {id, title, type, price, isPremium, rating, previewImage} = offer;
+  const {id, title, type, price, isPremium, rating, previewImage, isFavorite} = offer;
   const isFavorites = cardType === 'favorites';
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+  const authorizationStatus = useSelector(
+    (state: RootState) => state.userProcess.authorizationStatus
+  );
+  const isAuthorized = authorizationStatus === AuthorizationStatus.Auth;
+
+  const handleBookmarkClick = useCallback(
+    (evt: MouseEvent<HTMLButtonElement>) => {
+      evt.preventDefault();
+      if (!isAuthorized) {
+        navigate(AppRoute.Login);
+        return;
+      }
+      dispatch(
+        toggleFavoriteAction({offerId: id, status: isFavorite ? 0 : 1})
+      );
+    },
+    [isAuthorized, id, isFavorite, dispatch, navigate]
+  );
 
   return (
     <article className={`${cardType}__card place-card`}
@@ -45,15 +70,19 @@ function PlaceCard({offer, cardType = 'cities', onMouseEnter, onMouseLeave}: Pla
             >&#47;&nbsp;night
             </span>
           </div>
-          <button className="place-card__bookmark-button button"
+          <button
+            className={`place-card__bookmark-button button${isFavorite ? ' place-card__bookmark-button--active' : ''}`}
             type="button"
+            onClick={handleBookmarkClick}
           >
             <svg className="place-card__bookmark-icon" width="18"
               height="19"
             >
               <use xlinkHref="#icon-bookmark"></use>
             </svg>
-            <span className="visually-hidden">To bookmarks</span>
+            <span className="visually-hidden">
+              {isFavorite ? 'In bookmarks' : 'To bookmarks'}
+            </span>
           </button>
         </div>
         <div className="place-card__rating rating">
