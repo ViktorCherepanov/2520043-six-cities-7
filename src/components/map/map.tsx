@@ -85,7 +85,7 @@ function Map({offers, city, className = 'cities__map', activeOfferId}: MapProps)
         offerId === activeOfferId ? currentCustomIcon : defaultCustomIcon
       );
     });
-  }, [activeOfferId]);
+  }, [activeOfferId, offers]);
 
   return (
     <section className={`${className} map`} ref={mapRef}></section>

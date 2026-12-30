@@ -1,14 +1,27 @@
 import {ActionType, Actions} from '../action';
 import {Offer} from '../../types/offer';
+import {Review} from '../../types/review';
 
 type OffersDataState = {
   offers: Offer[];
   isOffersLoaded: boolean;
+  offer: Offer | null;
+  isOfferLoaded: boolean;
+  nearbyOffers: Offer[];
+  comments: Review[];
+  isCommentsLoaded: boolean;
+  isCommentSending: boolean;
 };
 
 const initialState: OffersDataState = {
   offers: [],
   isOffersLoaded: false,
+  offer: null,
+  isOfferLoaded: false,
+  nearbyOffers: [],
+  comments: [],
+  isCommentsLoaded: false,
+  isCommentSending: false,
 };
 
 const offersData = (state: OffersDataState = initialState, action: Actions): OffersDataState => {
@@ -17,6 +30,20 @@ const offersData = (state: OffersDataState = initialState, action: Actions): Off
       return {...state, offers: action.payload};
     case ActionType.SetOffersLoaded:
       return {...state, isOffersLoaded: action.payload};
+    case ActionType.LoadOffer:
+      return {...state, offer: action.payload};
+    case ActionType.SetOfferLoaded:
+      return {...state, isOfferLoaded: action.payload};
+    case ActionType.LoadNearbyOffers:
+      return {...state, nearbyOffers: action.payload};
+    case ActionType.LoadComments:
+      return {...state, comments: action.payload};
+    case ActionType.SetCommentsLoaded:
+      return {...state, isCommentsLoaded: action.payload};
+    case ActionType.AddComment:
+      return {...state, comments: [...state.comments, action.payload]};
+    case ActionType.SetCommentSending:
+      return {...state, isCommentSending: action.payload};
     default:
       return state;
   }

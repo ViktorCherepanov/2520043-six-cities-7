@@ -1,10 +1,18 @@
 import {City, Offer} from '../types/offer';
 import {AuthorizationStatus, SortType} from '../const';
+import {Review} from '../types/review';
 
 export enum ActionType {
   ChangeCity = 'CHANGE_CITY',
   LoadOffers = 'LOAD_OFFERS',
   SetOffersLoaded = 'SET_OFFERS_LOADED',
+  LoadOffer = 'LOAD_OFFER',
+  SetOfferLoaded = 'SET_OFFER_LOADED',
+  LoadNearbyOffers = 'LOAD_NEARBY_OFFERS',
+  LoadComments = 'LOAD_COMMENTS',
+  SetCommentsLoaded = 'SET_COMMENTS_LOADED',
+  AddComment = 'ADD_COMMENT',
+  SetCommentSending = 'SET_COMMENT_SENDING',
   RequireAuthorization = 'REQUIRE_AUTHORIZATION',
   SetUserEmail = 'SET_USER_EMAIL',
   ChangeSort = 'CHANGE_SORT',
@@ -24,6 +32,41 @@ export const loadOffers = (offers: Offer[]) => ({
 export const setOffersLoaded = (isOffersLoaded: boolean) => ({
   type: ActionType.SetOffersLoaded,
   payload: isOffersLoaded,
+} as const);
+
+export const loadOffer = (offer: Offer | null) => ({
+  type: ActionType.LoadOffer,
+  payload: offer,
+} as const);
+
+export const setOfferLoaded = (isOfferLoaded: boolean) => ({
+  type: ActionType.SetOfferLoaded,
+  payload: isOfferLoaded,
+} as const);
+
+export const loadNearbyOffers = (nearbyOffers: Offer[]) => ({
+  type: ActionType.LoadNearbyOffers,
+  payload: nearbyOffers,
+} as const);
+
+export const loadComments = (comments: Review[]) => ({
+  type: ActionType.LoadComments,
+  payload: comments,
+} as const);
+
+export const setCommentsLoaded = (isCommentsLoaded: boolean) => ({
+  type: ActionType.SetCommentsLoaded,
+  payload: isCommentsLoaded,
+} as const);
+
+export const addComment = (comment: Review) => ({
+  type: ActionType.AddComment,
+  payload: comment,
+} as const);
+
+export const setCommentSending = (isCommentSending: boolean) => ({
+  type: ActionType.SetCommentSending,
+  payload: isCommentSending,
 } as const);
 
 export const requireAuthorization = (status: AuthorizationStatus) => ({
@@ -50,6 +93,13 @@ export type Actions =
   | ReturnType<typeof changeCity>
   | ReturnType<typeof loadOffers>
   | ReturnType<typeof setOffersLoaded>
+  | ReturnType<typeof loadOffer>
+  | ReturnType<typeof setOfferLoaded>
+  | ReturnType<typeof loadNearbyOffers>
+  | ReturnType<typeof loadComments>
+  | ReturnType<typeof setCommentsLoaded>
+  | ReturnType<typeof addComment>
+  | ReturnType<typeof setCommentSending>
   | ReturnType<typeof requireAuthorization>
   | ReturnType<typeof setUserEmail>
   | ReturnType<typeof changeSort>
