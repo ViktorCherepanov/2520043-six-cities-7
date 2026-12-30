@@ -146,7 +146,7 @@ function OfferPage() {
                 </p>
               </div>
             </div>
-            <ReviewsList reviews={visibleComments} />
+            <ReviewsList reviews={visibleComments} offerId={offer.id} />
           </div>
         </div>
         <Map

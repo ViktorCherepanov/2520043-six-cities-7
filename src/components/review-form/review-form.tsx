@@ -1,4 +1,7 @@
-import {ChangeEvent, Fragment, useState} from 'react';
+import {ChangeEvent, FormEvent, Fragment, useState} from 'react';
+import {useDispatch, useSelector} from 'react-redux';
+import {postCommentAction} from '../../store/api-actions';
+import {AppDispatch, RootState} from '../../store';
 
 const ratingTitles: Record<number, string> = {
   5: 'perfect',
@@ -8,11 +11,28 @@ const ratingTitles: Record<number, string> = {
   1: 'terribly',
 };
 
-function ReviewForm() {
+const MIN_COMMENT_LENGTH = 50;
+const MAX_COMMENT_LENGTH = 300;
+
+type ReviewFormProps = {
+  offerId: string;
+};
+
+function ReviewForm({offerId}: ReviewFormProps) {
   const [formData, setFormData] = useState({
     rating: 0,
     review: '',
   });
+  const [isError, setIsError] = useState(false);
+  const dispatch = useDispatch<AppDispatch>();
+  const isCommentSending = useSelector(
+    (state: RootState) => state.offersData.isCommentSending
+  );
+
+  const isValid =
+    formData.rating !== 0 &&
+    formData.review.length >= MIN_COMMENT_LENGTH &&
+    formData.review.length <= MAX_COMMENT_LENGTH;
 
   const handleFieldChange = (
     evt: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -24,9 +44,30 @@ function ReviewForm() {
     });
   };
 
+  const handleSubmit = async (evt: FormEvent<HTMLFormElement>) => {
+    evt.preventDefault();
+    setIsError(false);
+    try {
+      await dispatch(
+        postCommentAction({
+          offerId,
+          comment: formData.review,
+          rating: formData.rating,
+        })
+      );
+      setFormData({rating: 0, review: ''});
+    } catch {
+      setIsError(true);
+      setFormData({...formData});
+    }
+  };
+
   return (
     <form className="reviews__form form" action="#" method="post"
-      onSubmit={(evt) => evt.preventDefault()}
+      onSubmit={(evt) => {
+        evt.preventDefault();
+        void handleSubmit(evt);
+      }}
     >
       <label className="reviews__label form__label" htmlFor="review">
         Your review
@@ -38,6 +79,7 @@ function ReviewForm() {
               name="rating" value={value} id={`${value}-stars`}
               type="radio"
               checked={formData.rating === value}
+              disabled={isCommentSending}
               onChange={handleFieldChange}
             />
             <label htmlFor={`${value}-stars`}
@@ -54,9 +96,14 @@ function ReviewForm() {
       <textarea className="reviews__textarea form__textarea" id="review"
         name="review" placeholder="Tell how was your stay, what you like and what can be improved"
         value={formData.review}
+        disabled={isCommentSending}
         onChange={handleFieldChange}
       >
       </textarea>
+      {isError &&
+        <p style={{color: '#c94f4f', margin: '0'}}>
+          Failed to submit the review. Please try again.
+        </p>}
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
           To submit review please make sure to set{' '}
@@ -64,7 +111,7 @@ function ReviewForm() {
           with at least <b className="reviews__text-amount">50 characters</b>.
         </p>
         <button className="reviews__submit form__submit button" type="submit"
-          disabled={formData.rating === 0 || formData.review.length < 50}
+          disabled={!isValid || isCommentSending}
         >
           Submit
         </button>

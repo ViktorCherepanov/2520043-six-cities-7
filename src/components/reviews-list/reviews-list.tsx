@@ -4,9 +4,10 @@ import {Review as ReviewType} from '../../types/review';
 
 type ReviewsListProps = {
   reviews: ReviewType[];
+  offerId: string;
 };
 
-function ReviewsList({reviews}: ReviewsListProps) {
+function ReviewsList({reviews, offerId}: ReviewsListProps) {
   return (
     <section className="offer__reviews reviews">
       <h2 className="reviews__title">Reviews &middot;
@@ -17,7 +18,7 @@ function ReviewsList({reviews}: ReviewsListProps) {
           <Review key={review.id} review={review} />
         ))}
       </ul>
-      <ReviewForm />
+      <ReviewForm offerId={offerId} />
     </section>
   );
 }

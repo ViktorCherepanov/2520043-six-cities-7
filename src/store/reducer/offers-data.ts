@@ -10,6 +10,7 @@ type OffersDataState = {
   nearbyOffers: Offer[];
   comments: Review[];
   isCommentsLoaded: boolean;
+  isCommentSending: boolean;
 };
 
 const initialState: OffersDataState = {
@@ -20,6 +21,7 @@ const initialState: OffersDataState = {
   nearbyOffers: [],
   comments: [],
   isCommentsLoaded: false,
+  isCommentSending: false,
 };
 
 const offersData = (state: OffersDataState = initialState, action: Actions): OffersDataState => {
@@ -38,6 +40,10 @@ const offersData = (state: OffersDataState = initialState, action: Actions): Off
       return {...state, comments: action.payload};
     case ActionType.SetCommentsLoaded:
       return {...state, isCommentsLoaded: action.payload};
+    case ActionType.AddComment:
+      return {...state, comments: [...state.comments, action.payload]};
+    case ActionType.SetCommentSending:
+      return {...state, isCommentSending: action.payload};
     default:
       return state;
   }

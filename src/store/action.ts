@@ -11,6 +11,8 @@ export enum ActionType {
   LoadNearbyOffers = 'LOAD_NEARBY_OFFERS',
   LoadComments = 'LOAD_COMMENTS',
   SetCommentsLoaded = 'SET_COMMENTS_LOADED',
+  AddComment = 'ADD_COMMENT',
+  SetCommentSending = 'SET_COMMENT_SENDING',
   RequireAuthorization = 'REQUIRE_AUTHORIZATION',
   SetUserEmail = 'SET_USER_EMAIL',
   ChangeSort = 'CHANGE_SORT',
@@ -57,6 +59,16 @@ export const setCommentsLoaded = (isCommentsLoaded: boolean) => ({
   payload: isCommentsLoaded,
 } as const);
 
+export const addComment = (comment: Review) => ({
+  type: ActionType.AddComment,
+  payload: comment,
+} as const);
+
+export const setCommentSending = (isCommentSending: boolean) => ({
+  type: ActionType.SetCommentSending,
+  payload: isCommentSending,
+} as const);
+
 export const requireAuthorization = (status: AuthorizationStatus) => ({
   type: ActionType.RequireAuthorization,
   payload: status,
@@ -86,6 +98,8 @@ export type Actions =
   | ReturnType<typeof loadNearbyOffers>
   | ReturnType<typeof loadComments>
   | ReturnType<typeof setCommentsLoaded>
+  | ReturnType<typeof addComment>
+  | ReturnType<typeof setCommentSending>
   | ReturnType<typeof requireAuthorization>
   | ReturnType<typeof setUserEmail>
   | ReturnType<typeof changeSort>

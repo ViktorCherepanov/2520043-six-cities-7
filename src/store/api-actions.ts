@@ -1,11 +1,14 @@
+import axios from 'axios';
 import {AxiosInstance} from 'axios';
 import {Dispatch} from 'redux';
 import {
+  addComment,
   loadComments,
   loadNearbyOffers,
   loadOffer,
   loadOffers,
   requireAuthorization,
+  setCommentSending,
   setCommentsLoaded,
   setOfferLoaded,
   setOffersLoaded,
@@ -15,7 +18,7 @@ import {AuthorizationStatus} from '../const';
 import {Offer} from '../types/offer';
 import {AuthInfo} from '../types/auth-info';
 import {Review} from '../types/review';
-import {saveToken} from '../api';
+import {saveToken, dropToken} from '../api';
 
 type ServerComment = {
   id: string;
@@ -99,5 +102,28 @@ export const fetchCommentsAction =
         dispatch(loadComments(data.map(adaptServerComment)));
       } finally {
         dispatch(setCommentsLoaded(true));
+      }
+    };
+
+export const postCommentAction =
+  ({offerId, comment, rating}: {offerId: string; comment: string; rating: number}) =>
+    async (dispatch: Dispatch, _getState: () => unknown, api: AxiosInstance) => {
+      dispatch(setCommentSending(true));
+      try {
+        const {data} = await api.post<ServerComment>(`/comments/${offerId}`, {
+          comment,
+          rating,
+        });
+        dispatch(addComment(adaptServerComment(data)));
+      } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          dropToken();
+          api.defaults.headers.common['x-token'] = '';
+          dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
+          dispatch(setUserEmail(null));
+        }
+        throw error;
+      } finally {
+        dispatch(setCommentSending(false));
       }
     };
