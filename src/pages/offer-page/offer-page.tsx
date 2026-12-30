@@ -1,10 +1,12 @@
 import {useEffect, useMemo} from 'react';
 import {useDispatch, useSelector} from 'react-redux';
+import {Navigate} from 'react-router-dom';
 import {useParams} from 'react-router-dom';
 import Map from '../../components/map/map.tsx';
 import OffersList from '../../components/offers-list/offers-list.tsx';
 import ReviewsList from '../../components/reviews-list/reviews-list.tsx';
 import Spinner from '../../components/spinner/spinner.tsx';
+import {AppRoute} from '../../const';
 import {AppDispatch, RootState} from '../../store';
 import {
   fetchCommentsAction,
@@ -48,7 +50,7 @@ function OfferPage() {
   }
 
   if (offer === null) {
-    return null;
+    return <Navigate to={AppRoute.NotFound} replace/>;
   }
 
   const offerType = offer.type.charAt(0).toUpperCase() + offer.type.slice(1);

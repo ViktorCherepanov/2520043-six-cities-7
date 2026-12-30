@@ -32,6 +32,10 @@ function App(){
           element={<OfferPage/>}
         />
         <Route
+          path={AppRoute.NotFound}
+          element={<NotFoundPage/>}
+        />
+        <Route
           path="*"
           element={<NotFoundPage/>}
         />
