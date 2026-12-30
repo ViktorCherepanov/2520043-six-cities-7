@@ -3,6 +3,7 @@ import {useCallback} from 'react';
 import {Link} from 'react-router-dom';
 import CitiesList from '../../components/cities-list/cities-list.tsx';
 import Map from '../../components/map/map.tsx';
+import MainEmpty from '../../components/main-empty/main-empty.tsx';
 import OffersList from '../../components/offers-list/offers-list.tsx';
 import SortingOptions from '../../components/sorting-options/sorting-options.tsx';
 import Spinner from '../../components/spinner/spinner.tsx';
@@ -127,8 +128,11 @@ function MainPage() {
             />
           </section>
         </div>
-        {isOffersLoaded
-          ? (
+        {!isOffersLoaded && <Spinner/>}
+        {isOffersLoaded && sortedCityOffers.length === 0 &&
+          <MainEmpty city={city}/>}
+        {isOffersLoaded && sortedCityOffers.length > 0 &&
+          (
             <div className="cities">
               <div className="cities__places-container container">
                 <section className="cities__places places">
@@ -155,8 +159,7 @@ function MainPage() {
                 </div>
               </div>
             </div>
-          )
-          : <Spinner/>}
+          )}
       </main>
     </div>
   );
